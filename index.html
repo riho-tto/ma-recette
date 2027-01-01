@@ -43,7 +43,7 @@ header,main{padding:12px 16px}header{padding-bottom:0}header h1{font-size:34px}h
 .detailtop .detail-favorite{color:#93616f;font-size:20px;line-height:1;min-width:43px}
 @media(max-width:350px){#cards.list-view .recipe-open{grid-template-columns:minmax(0,1fr) 82px;gap:8px;padding:10px}#cards.list-view .recipe-thumb{width:82px;height:82px}#cards .favorite-btn{right:96px}.view-toggle button,#favorite-filter{padding:6px}}
 
-/* Ver.1.12 — dense collection view */
+/* Ver.1.13 — dense collection view */
 .collection-page header{padding:8px 12px 0}
 .collection-page header h1{font-size:28px;line-height:1.08}
 .collection-page header small{font-size:9px;line-height:1.1}
@@ -68,7 +68,7 @@ header,main{padding:12px 16px}header{padding-bottom:0}header h1{font-size:34px}h
 .collection-page #cards .recipe-thumb.empty{font-size:9px;gap:0}
 .collection-page #cards .recipe-thumb.empty span{font-size:17px}
 @media(max-width:350px){.collection-page #cards.list-view .recipe-open{grid-template-columns:minmax(0,1fr) 60px;gap:6px;padding:6px}.collection-page #cards.list-view .recipe-thumb{width:60px;height:60px}.collection-page #cards.list-view .favorite-btn{right:73px}.collection-page .collection-toolbar{gap:3px}.collection-page .view-toggle button,.collection-page #favorite-filter{padding:5px}}
-/* Ver.1.12 — gestures, without changing the collection layout */
+/* Ver.1.13 — gestures, without changing the collection layout */
 #cards,body.recipe-detail-page #app,body.secondary-page{touch-action:pan-y pinch-zoom}
 body.secondary-page{min-height:100vh}
 #food-tabs{touch-action:pan-x pan-y pinch-zoom}
@@ -77,8 +77,9 @@ body.secondary-page{min-height:100vh}
 @keyframes swipeNext{from{opacity:.6;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
 @keyframes swipePrev{from{opacity:.6;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#cards.swipe-next,#cards.swipe-prev{animation:none}}
-</style><header><small>MY PERSONAL COOKBOOK · Ver.1.12</small><h1>ma recette.</h1><small>私の台所、私のレシピ。</small><nav id="nav"></nav></header><main id="app"></main><script>
-const key='ma-recette-v1';let s;try{s=JSON.parse(localStorage.getItem(key))}catch(e){};s=s||{recipes:[{id:1,name:'ささみとオクラのサラダ',cat:'副菜',serv:2,ingredients:'ささみ|150|g\nオクラ|80|g\nトマト|100|g\nバルサミコ酢|15|ml',steps:'ささみとオクラを茹で、トマトと合わせて調味する。',kcal:125,p:18,f:2,c:8},{id:2,name:'鶏むね肉のつくね',cat:'主菜',serv:2,ingredients:'鶏むね肉|300|g\n片栗粉|15|g\n醤油|15|ml',steps:'材料を混ぜて成形し、中心まで火を通す。',kcal:210,p:32,f:5,c:9}],stock:[],plan:{},checks:{}};let tab='レシピ',edit=null,query='',cat='すべて',photo='';const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){alert('保存容量不足または保存不可。バックアップしてください。')}}function go(t){if(t==='レシピ'&&!$('cards')){returnToCollection();return}if(t!=='レシピ'&&$('cards'))rememberCollection();tab=t;render();if(t!=='レシピ')window.scrollTo(0,0)}function lines(r){return (r.ingredients||'').split('\n').filter(Boolean).map(x=>x.split('|'))}function opts(id){return '<option value="">未設定</option>'+s.recipes.map(r=>`<option value="${r.id}" ${String(id)===String(r.id)?'selected':''}>${esc(r.name)}</option>`).join('')}function render(){ document.body.classList.remove('recipe-detail-page');document.body.classList.toggle('secondary-page',tab!=='レシピ');document.body.classList.toggle('collection-page',tab==='レシピ'); $('nav').innerHTML=['レシピ','登録','ストック','献立','買い物','献立提案','設定'].map(t=>`<button class="${tab===t?'active':''}" onclick="if('${t}'==='登録')edit=null;go('${t}')">${t}</button>`).join('');let a=$('app');if(tab==='レシピ'){a.innerHTML=`<section class="collection-controls"><div class="collection-search"><span class="search-icon" aria-hidden="true"></span><input id="q" type="search" placeholder="レシピ名・食材名で検索" value="${esc(query)}" oninput="query=this.value;cards()"><button class="clear-query" type="button" aria-label="検索をクリア" onclick="query='';$('q').value='';cards();$('q').focus()">×</button></div><div class="food-tabs" id="food-tabs" role="group" aria-label="食材カテゴリ">${['すべて',...foodCats].map((c,i)=>`<button type="button" data-category="${i}" class="${cat===c?'active':''}" aria-pressed="${cat===c}" onclick="selectFood(${i})">${c}</button>`).join('')}</div><div class="collection-toolbar"><span id="recipe-count" aria-live="polite"></span><button id="favorite-filter" onclick="favoritesOnly=!favoritesOnly;cards()" aria-pressed="${favoritesOnly}">♡ お気に入り</button><div class="view-toggle" role="group" aria-label="表示形式"><button id="view-list" onclick="setRecipeView('list')">☰ リスト</button><button id="view-grid" onclick="setRecipeView('grid')">▦ 3列</button></div></div></section><div class="grid" id="cards"></div>`;cards();centerFoodTab()}else if(tab==='登録'){let r=s.recipes.find(r=>r.id===edit)||{};photo=r.photo||'';a.innerHTML=`<h2>${edit?'Edit recipe':'New recipe'}</h2><div class="card"><h3>一括取り込み</h3><p>レシピJSONファイルを選択すると、既存データを残して追加します。</p><input type="file" accept=".json,application/json" onchange="bulkFile(this)"><h3>サムネイルだけ更新</h3><p>料理名または元URLで照合し、写真だけを変更します。元レシピの写真を優先してください。</p><input type="file" accept=".json,application/json" onchange="photoFile(this)"><h3>元レシピから写真を選ぶ</h3><p>元ページで写真を保存し、対象レシピを選んで追加できます。</p><div id="sourcePhotos"></div><button onclick="showPhotoSources()">登録済みレシピと元ページを表示</button><h3>ChatGPTから取り込む</h3><p>スクショまたはURLをChatGPTに送り、下の指示文を添えてください。返されたJSONを貼り付けると編集欄に反映します。</p><button onclick="copyPrompt()">指示文をコピー</button><textarea id="importJson" placeholder="ChatGPTのJSONを貼り付け"></textarea><button onclick="importRecipe()">編集欄に反映</button></div><div class="card"><label>料理名<input id="name" value="${esc(r.name)}"></label><label>カテゴリ<select id="cat">${['主菜','副菜','ご飯','スープ','その他'].map(c=>`<option ${r.cat===c?'selected':''}>${c}</option>`)}</select></label><label>元の人数<input id="serv" type="number" min="1" value="${r.serv||2}"></label><label>材料・調味料<textarea id="ing" placeholder="鶏肉|300|g">${esc(r.ingredients)}</textarea></label><label>作り方<textarea id="steps">${esc(r.steps)}</textarea></label><label>タグ<input id="tags" value="${esc(r.tags)}" placeholder="冷凍OK、高タンパク"></label><label>保存方法・保存期間<input id="storage" value="${esc(r.storage)}"></label><label>自分用メモ<textarea id="notes">${esc(r.notes)}</textarea></label><label>元レシピURL<input id="url" type="url" value="${esc(r.url)}"></label><label>料理写真・スクショ<input type="file" accept="image/*" onchange="loadPhoto(this)"></label><small>画像は保存用。文字の抽出は上のChatGPT取り込みを利用してください。</small><button onclick="photo='';$('preview').innerHTML=''">画像を削除</button><div id="preview">${photo?`<img src="${photo}">`:''}</div><p>栄養（1人分・手入力）</p><div class="line">${['kcal','p','f','c'].map((k,i)=>`<label>${['kcal','P g','F g','C g'][i]}<input id="${k}" type="number" min="0" step="any" value="${r[k]??''}"></label>`).join('')}</div><div class="editbar"><button class="primary" onclick="register()">保存する</button></div></div>`;editFields();if(edit)a.querySelector('.card').style.display='none';draftBaseline=draftSnapshot()}else if(tab==='ストック'){a.innerHTML=`<h2>Freezer stock</h2><div class="card"><input id="sn" placeholder="ストック名"><div class="line"><input id="sq" type="number" min="1" value="1"><input id="sd" type="date" value="${new Date().toISOString().slice(0,10)}"></div><button onclick="addStock()">追加</button></div>`+s.stock.map((r,i)=>`<div class="card"><b>${esc(r.name)}</b><p>残り ${r.qty} 個 · 保存日 ${esc(r.date)}</p><button onclick="stockChange(${i},-1)">−1</button> <button onclick="stockChange(${i},1)">＋1</button> <button onclick="s.stock.splice(${i},1);save();render()">削除</button></div>`).join('')}else if(tab==='献立'){a.innerHTML='<h2>Weekly menu</h2>'+['月','火','水','木','金','土','日'].map(d=>`<div class="card"><b>${d}曜日</b>${['朝','昼','夜'].map(m=>`<label>${m}<select onchange="s.plan['${d}${m}']=this.value;save()">${opts(s.plan[d+m])}</select></label>`).join('')}</div>`).join('')}else if(tab==='買い物'){let sums={};Object.values(s.plan).forEach(id=>{let r=s.recipes.find(r=>r.id==id);if(r)lines(r).forEach(([n,q,u])=>{let k=n+'|'+(u||'');if(q!==''&&Number.isFinite(Number(q)))sums[k]=(sums[k]||0)+Number(q);else sums[k+'|'+q]=q})});a.innerHTML='<h2>Shopping list</h2><small>献立に登録した各レシピの元分量を合計。同じ食材・単位のみ集計。</small><div class="card">'+(Object.entries(sums).map(([k,v])=>`<label><input type="checkbox" ${s.checks[k]?'checked':''} onchange="s.checks[${esc(JSON.stringify(k))}]=this.checked;save()"> ${esc(k.split('|')[0])} ${esc(v)} ${esc(k.split('|')[1])}</label>`).join('')||'献立を登録すると表示されます。')+'</div>'}else if(tab==='献立提案'){a.innerHTML='<h2>Menu inspiration</h2><div class="card"><small>登録済みレシピからのルールベース提案（AI未接続）</small><input id="food" placeholder="使いたい食材（任意）"><button onclick="suggest()">献立を提案</button><button onclick="copyMenu()">ChatGPT用の献立相談をコピー</button><div id="suggest"></div></div>'}else{a.innerHTML='<h2>Settings · Ver.1.12</h2><button onclick="updateApp()">最新版を確認・再読み込み</button><div class="card"><p>この端末のブラウザ内に保存します。定期的にバックアップしてください。</p><button onclick="backup()">バックアップを書き出す</button><label>復元（現在のデータを置換）<input type="file" accept=".json" onchange="restore(this)"></label></div>'}}
+.direct-import{padding-bottom:14px;border-bottom:1px solid #e7d7d9}.direct-import h3{margin:12px 0 6px;color:#78616a}.direct-import .primary{width:100%;min-height:42px}.direct-import input[type=url],.direct-import textarea{font-size:16px}.direct-import details{margin-top:10px}.direct-import summary{cursor:pointer;color:#936b76;padding:5px 0}.import-status{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;color:#78616a}.import-status:empty{display:none}.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0}.import-result{background:#efdee2;border-radius:8px;padding:10px;margin-bottom:12px;color:#674c54;font-size:13px}.import-result[hidden]{display:none}button:disabled{opacity:.6;cursor:wait}
+</style><header><small>MY PERSONAL COOKBOOK · Ver.1.13</small><h1>ma recette.</h1><small>私の台所、私のレシピ。</small><nav id="nav"></nav></header><main id="app"></main><script>
+const key='ma-recette-v1';let s;try{s=JSON.parse(localStorage.getItem(key))}catch(e){};s=s||{recipes:[{id:1,name:'ささみとオクラのサラダ',cat:'副菜',serv:2,ingredients:'ささみ|150|g\nオクラ|80|g\nトマト|100|g\nバルサミコ酢|15|ml',steps:'ささみとオクラを茹で、トマトと合わせて調味する。',kcal:125,p:18,f:2,c:8},{id:2,name:'鶏むね肉のつくね',cat:'主菜',serv:2,ingredients:'鶏むね肉|300|g\n片栗粉|15|g\n醤油|15|ml',steps:'材料を混ぜて成形し、中心まで火を通す。',kcal:210,p:32,f:5,c:9}],stock:[],plan:{},checks:{}};let tab='レシピ',edit=null,query='',cat='すべて',photo='';const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){alert('保存容量不足または保存不可。バックアップしてください。')}}function go(t){if(t==='レシピ'&&!$('cards')){returnToCollection();return}if(t!=='レシピ'&&$('cards'))rememberCollection();tab=t;render();if(t!=='レシピ')window.scrollTo(0,0)}function lines(r){return (r.ingredients||'').split('\n').filter(Boolean).map(x=>x.split('|'))}function opts(id){return '<option value="">未設定</option>'+s.recipes.map(r=>`<option value="${r.id}" ${String(id)===String(r.id)?'selected':''}>${esc(r.name)}</option>`).join('')}function render(){ document.body.classList.remove('recipe-detail-page');document.body.classList.toggle('secondary-page',tab!=='レシピ');document.body.classList.toggle('collection-page',tab==='レシピ'); $('nav').innerHTML=['レシピ','登録','ストック','献立','買い物','献立提案','設定'].map(t=>`<button class="${tab===t?'active':''}" onclick="if('${t}'==='登録')edit=null;go('${t}')">${t}</button>`).join('');let a=$('app');if(tab==='レシピ'){a.innerHTML=`<section class="collection-controls"><div class="collection-search"><span class="search-icon" aria-hidden="true"></span><input id="q" type="search" placeholder="レシピ名・食材名で検索" value="${esc(query)}" oninput="query=this.value;cards()"><button class="clear-query" type="button" aria-label="検索をクリア" onclick="query='';$('q').value='';cards();$('q').focus()">×</button></div><div class="food-tabs" id="food-tabs" role="group" aria-label="食材カテゴリ">${['すべて',...foodCats].map((c,i)=>`<button type="button" data-category="${i}" class="${cat===c?'active':''}" aria-pressed="${cat===c}" onclick="selectFood(${i})">${c}</button>`).join('')}</div><div class="collection-toolbar"><span id="recipe-count" aria-live="polite"></span><button id="favorite-filter" onclick="favoritesOnly=!favoritesOnly;cards()" aria-pressed="${favoritesOnly}">♡ お気に入り</button><div class="view-toggle" role="group" aria-label="表示形式"><button id="view-list" onclick="setRecipeView('list')">☰ リスト</button><button id="view-grid" onclick="setRecipeView('grid')">▦ 3列</button></div></div></section><div class="grid" id="cards"></div>`;cards();centerFoodTab()}else if(tab==='登録'){let r=s.recipes.find(r=>r.id===edit)||{};photo=r.photo||'';a.innerHTML=`<h2>${edit?'Edit recipe':'New recipe'}</h2><div class="card">${importPanel()}<details style="margin-top:14px"><summary>JSON・その他の取り込み</summary><h3>一括取り込み</h3><p>レシピJSONファイルを選択すると、既存データを残して追加します。</p><input type="file" accept=".json,application/json" onchange="bulkFile(this)"><h3>サムネイルだけ更新</h3><p>料理名または元URLで照合し、写真だけを変更します。元レシピの写真を優先してください。</p><input type="file" accept=".json,application/json" onchange="photoFile(this)"><h3>元レシピから写真を選ぶ</h3><p>元ページで写真を保存し、対象レシピを選んで追加できます。</p><div id="sourcePhotos"></div><button onclick="showPhotoSources()">登録済みレシピと元ページを表示</button><h3>ChatGPTから取り込む</h3><p>スクショまたはURLをChatGPTに送り、下の指示文を添えてください。返されたJSONを貼り付けると編集欄に反映します。</p><button onclick="copyPrompt()">指示文をコピー</button><textarea id="importJson" placeholder="ChatGPTのJSONを貼り付け"></textarea><button onclick="importRecipe()">編集欄に反映</button></details></div><div class="card"><div id="importResult" class="import-result" role="status" hidden></div><label>料理名<input id="name" value="${esc(r.name)}"></label><label>カテゴリ<select id="cat">${['主菜','副菜','ご飯','スープ','その他'].map(c=>`<option ${r.cat===c?'selected':''}>${c}</option>`)}</select></label><label>元の人数<input id="serv" type="number" min="1" value="${r.serv||2}"></label><label>材料・調味料<textarea id="ing" placeholder="鶏肉|300|g">${esc(r.ingredients)}</textarea></label><label>作り方<textarea id="steps">${esc(r.steps)}</textarea></label><label>タグ<input id="tags" value="${esc(r.tags)}" placeholder="冷凍OK、高タンパク"></label><label>保存方法・保存期間<input id="storage" value="${esc(r.storage)}"></label><label>自分用メモ<textarea id="notes">${esc(r.notes)}</textarea></label><label>元レシピURL<input id="url" type="url" value="${esc(r.url)}"></label><label>料理写真・スクショ<input type="file" accept="image/*" onchange="loadPhoto(this)"></label><small>料理写真として保存します。文字認識は上のスクリーンショット取り込みを利用してください。</small><button onclick="photo='';$('preview').innerHTML=''">画像を削除</button><div id="preview">${photo?`<img src="${photo}">`:''}</div><p>栄養（1人分・手入力）</p><div class="line">${['kcal','p','f','c'].map((k,i)=>`<label>${['kcal','P g','F g','C g'][i]}<input id="${k}" type="number" min="0" step="any" value="${r[k]??''}"></label>`).join('')}</div><div class="editbar"><button class="primary" onclick="register()">保存する</button></div></div>`;editFields();if(edit)a.querySelector('.card').style.display='none';draftBaseline=draftSnapshot()}else if(tab==='ストック'){a.innerHTML=`<h2>Freezer stock</h2><div class="card"><input id="sn" placeholder="ストック名"><div class="line"><input id="sq" type="number" min="1" value="1"><input id="sd" type="date" value="${new Date().toISOString().slice(0,10)}"></div><button onclick="addStock()">追加</button></div>`+s.stock.map((r,i)=>`<div class="card"><b>${esc(r.name)}</b><p>残り ${r.qty} 個 · 保存日 ${esc(r.date)}</p><button onclick="stockChange(${i},-1)">−1</button> <button onclick="stockChange(${i},1)">＋1</button> <button onclick="s.stock.splice(${i},1);save();render()">削除</button></div>`).join('')}else if(tab==='献立'){a.innerHTML='<h2>Weekly menu</h2>'+['月','火','水','木','金','土','日'].map(d=>`<div class="card"><b>${d}曜日</b>${['朝','昼','夜'].map(m=>`<label>${m}<select onchange="s.plan['${d}${m}']=this.value;save()">${opts(s.plan[d+m])}</select></label>`).join('')}</div>`).join('')}else if(tab==='買い物'){let sums={};Object.values(s.plan).forEach(id=>{let r=s.recipes.find(r=>r.id==id);if(r)lines(r).forEach(([n,q,u])=>{let k=n+'|'+(u||'');if(q!==''&&Number.isFinite(Number(q)))sums[k]=(sums[k]||0)+Number(q);else sums[k+'|'+q]=q})});a.innerHTML='<h2>Shopping list</h2><small>献立に登録した各レシピの元分量を合計。同じ食材・単位のみ集計。</small><div class="card">'+(Object.entries(sums).map(([k,v])=>`<label><input type="checkbox" ${s.checks[k]?'checked':''} onchange="s.checks[${esc(JSON.stringify(k))}]=this.checked;save()"> ${esc(k.split('|')[0])} ${esc(v)} ${esc(k.split('|')[1])}</label>`).join('')||'献立を登録すると表示されます。')+'</div>'}else if(tab==='献立提案'){a.innerHTML='<h2>Menu inspiration</h2><div class="card"><small>登録済みレシピからのルールベース提案（AI未接続）</small><input id="food" placeholder="使いたい食材（任意）"><button onclick="suggest()">献立を提案</button><button onclick="copyMenu()">ChatGPT用の献立相談をコピー</button><div id="suggest"></div></div>'}else{a.innerHTML='<h2>Settings · Ver.1.13</h2><button onclick="updateApp()">最新版を確認・再読み込み</button><div class="card"><p>この端末のブラウザ内に保存します。定期的にバックアップしてください。</p><button onclick="backup()">バックアップを書き出す</button><label>復元（現在のデータを置換）<input type="file" accept=".json" onchange="restore(this)"></label></div>'+importerSettings()}}
 
 const foodCats=['鶏肉','豚肉','牛肉','魚','魚介類','野菜','卵','大豆・豆腐','きのこ','海藻','米・麺類','その他'];
 const patterns=[/鶏|とり肉|ささみ|手羽|チキン/,/豚|ポーク|ベーコン/,/牛肉|牛ひき|牛こま|ビーフ/,/魚|鮭|さけ|サーモン|サバ|さば|鯖|ツナ|まぐろ|鯛|ぶり|あじ|いわし|たら/,/えび|エビ|海老|いか|イカ|たこ|タコ|貝|あさり|ほたて/,/野菜|菜|キャベツ|レタス|トマト|なす|ナス|人参|にんじん|玉ねぎ|玉葱|ねぎ|ネギ|オクラ|大葉|しそ|きゅうり|ブロッコリー|ほうれん草|アボカド|大根|芋|ピーマン|もやし|かぼちゃ/,/卵|たまご|玉子/,/豆腐|納豆|大豆|厚揚げ|油揚げ/,/きのこ|しめじ|しいたけ|椎茸|えのき|舞茸|エリンギ/,/わかめ|ワカメ|ひじき|海苔|昆布/,/ご飯|米|うどん|そば|パスタ|麺|ドリア/];
@@ -132,7 +133,7 @@ function draftSnapshot(){
   return JSON.stringify([values,rows,photo]);
 }
 function canSwipeBack(){
-  return tab!=='登録'||draftSnapshot()===draftBaseline||confirm('未保存の入力内容があります。保存せずにレシピ一覧へ戻りますか？');
+  return tab!=='登録'||(draftSnapshot()===draftBaseline&&!$('ocrText')?.value.trim()&&!$('recipeImportUrl')?.value.trim())||confirm('未保存の入力内容があります。保存せずにレシピ一覧へ戻りますか？');
 }
 function returnToCollection(){
   const position=collectionPosition;
@@ -226,7 +227,7 @@ function cards(){
     return `<article class="recipe-entry"><button type="button" class="card recipe-open" onclick="detail(${r.id})" aria-label="${esc(r.name)}の詳細">${recipeView==='list'?copy+photoMarkup(r):photoMarkup(r)+copy}</button><button id="favorite-${r.id}" type="button" class="favorite-btn" onclick="toggleFavorite(${r.id})" aria-label="${favoriteLabel(r)}：${esc(r.name)}" aria-pressed="${Boolean(r.favorite)}">${r.favorite?'♥':'♡'}</button></article>`
   }).join('')||'<div class="empty-result">'+(favoritesOnly?'該当するお気に入りレシピがありません':'該当するレシピがありません')+'</div>';
 }
-function detail(id){let r=s.recipes.find(x=>x.id===id);if(!r)return;rememberCollection();document.body.classList.remove('collection-page','secondary-page');document.body.classList.add('recipe-detail-page');$('app').innerHTML=`<div class="detailtop"><button onclick="returnToCollection()">← 一覧</button><div class="detail-actions"><button id="detail-favorite" class="detail-favorite" aria-label="${favoriteLabel(r)}" aria-pressed="${Boolean(r.favorite)}" onclick="toggleFavorite(${id})">${r.favorite?'♥':'♡'}</button><button class="primary" onclick="edit=${id};go('登録')">編集する</button></div></div><div class="card">${r.photo?`<img src="${r.photo}">`:''}<h2>${esc(r.name)}</h2><label>人数を変更<input id="portion" type="number" min="0.1" step="0.5" value="${r.serv}" oninput="scale(${id})"></label><label>または基準食材<select id="base" onchange="scale(${id})"><option value="">人数で計算</option>${lines(r).map(([n,q,u],i)=>`<option value="${i}">${esc(n)} (${esc(q)} ${esc(u)})</option>`)}</select></label><input id="amount" type="number" min="0" placeholder="変更後の食材量" oninput="scale(${id})"><div id="scaled"></div><h3>作り方</h3><pre>${esc(r.steps)}</pre>${r.tags?`<p>タグ：${esc(r.tags)}</p>`:''}${r.storage?`<p>保存方法：${esc(r.storage)}</p>`:''}${r.notes?`<h3>自分用メモ</h3><pre>${esc(r.notes)}</pre>`:''}${r.url&&/^https?:\/\//i.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">元レシピ</a>`:''}<p><button onclick="if(confirm('削除しますか？')){s.recipes=s.recipes.filter(x=>x.id!==${id});save();render()}">削除</button></p></div>`;scale(id);window.scrollTo(0,0)}function scale(id){let r=s.recipes.find(x=>x.id===id),ls=lines(r),f=Number($('portion').value)/r.serv,b=$('base').value;if(b!==''&&$('amount').value!==''&&Number(ls[b][1])>0)f=Number($('amount').value)/Number(ls[b][1]);$('scaled').innerHTML='<h3>材料</h3>'+ls.map(([n,q,u])=>`<p>${esc(n)}　${q!==''&&Number.isFinite(Number(q))?Math.round(Number(q)*f*100)/100:esc(q)} ${esc(u)}</p>`).join('')+'<small>1人分の栄養（登録値）：'+['kcal','p','f','c'].map(k=>k.toUpperCase()+' '+(r[k]??'—')).join(' / ')+'</small><p>変更後の全量の栄養（概算）：'+['kcal','p','f','c'].map(k=>k.toUpperCase()+' '+(r[k]==null?'—':Math.round(r[k]*r.serv*f*10)/10)).join(' / ')+'</p>'}function loadPhoto(el){let file=el.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas'),f=Math.min(1,1000/im.width,1000/im.height);c.width=im.width*f;c.height=im.height*f;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75);$('preview').innerHTML=`<img src="${photo}">`};im.src=reader.result};reader.readAsDataURL(file)}function register(){syncRows();if(!$('name').value.trim()||Number($('serv').value)<=0)return alert('料理名と人数を入力してください');let r={...(s.recipes.find(x=>x.id===edit)||{}),id:edit||Date.now(),photo,foodCats:[...$('foodchips').querySelectorAll('input:checked')].map(x=>x.value)};['name','cat','steps','url','tags','storage','notes'].forEach(k=>r[k]=$(k).value);r.ingredients=$('ing').value;r.serv=Number($('serv').value);['kcal','p','f','c'].forEach(k=>r[k]=$(k).value===''?null:Number($(k).value));let next={...s,recipes:s.recipes.some(x=>x.id===r.id)?s.recipes.map(x=>x.id===r.id?r:x):[...s.recipes,r]};try{localStorage.setItem(key,JSON.stringify(next))}catch(e){return alert('保存できません。容量を確認してください。')}s=next;edit=null;go('レシピ')}function addStock(){if(!$('sn').value||Number($('sq').value)<1)return;s.stock.push({name:$('sn').value,qty:Number($('sq').value),date:$('sd').value});save();render()}function stockChange(i,d){s.stock[i].qty=Math.max(0,s.stock[i].qty+d);save();render()}function suggest(){let q=$('food').value.trim(),pool=s.recipes.filter(r=>matchFood(r,q));$('suggest').innerHTML=['主菜','副菜','ご飯','スープ'].map(c=>{let p=pool.filter(r=>r.cat===c);return `<p>${c}：${p.length?esc(p[Math.floor(Math.random()*p.length)].name):'候補なし'}</p>`}).join('')}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='ma-recette-backup.json';a.click()}function restore(el){let f=el.files[0];if(!f)return;f.text().then(t=>{let x=JSON.parse(t);if(!Array.isArray(x.recipes)||!Array.isArray(x.stock)||!x.plan||!x.checks)throw Error();if(confirm('現在のデータを置換しますか？')){s=x;save();render()}}).catch(()=>alert('無効なバックアップです'))}function copyText(t){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).catch(()=>fallback(t))}else fallback(t)}function fallback(t){let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{if(!document.execCommand('copy'))throw Error();a.remove()}catch(e){alert('表示された文章を手動でコピーしてください。')}}
+function detail(id){let r=s.recipes.find(x=>x.id===id);if(!r)return;rememberCollection();document.body.classList.remove('collection-page','secondary-page');document.body.classList.add('recipe-detail-page');$('app').innerHTML=`<div class="detailtop"><button onclick="returnToCollection()">← 一覧</button><div class="detail-actions"><button id="detail-favorite" class="detail-favorite" aria-label="${favoriteLabel(r)}" aria-pressed="${Boolean(r.favorite)}" onclick="toggleFavorite(${id})">${r.favorite?'♥':'♡'}</button><button class="primary" onclick="edit=${id};go('登録')">編集する</button></div></div><div class="card">${r.photo?`<img src="${r.photo}">`:''}<h2>${esc(r.name)}</h2><label>人数を変更<input id="portion" type="number" min="0.1" step="0.5" value="${r.serv}" oninput="scale(${id})"></label><label>または基準食材<select id="base" onchange="scale(${id})"><option value="">人数で計算</option>${lines(r).map(([n,q,u],i)=>`<option value="${i}">${esc(n)} (${esc(q)} ${esc(u)})</option>`)}</select></label><input id="amount" type="number" min="0" placeholder="変更後の食材量" oninput="scale(${id})"><div id="scaled"></div><h3>作り方</h3><pre>${esc(r.steps)}</pre>${r.tags?`<p>タグ：${esc(r.tags)}</p>`:''}${r.storage?`<p>保存方法：${esc(r.storage)}</p>`:''}${r.notes?`<h3>自分用メモ</h3><pre>${esc(r.notes)}</pre>`:''}${r.url&&/^https?:\/\//i.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">元レシピ</a>`:''}<p><button onclick="if(confirm('削除しますか？')){s.recipes=s.recipes.filter(x=>x.id!==${id});save();render()}">削除</button></p></div>`;scale(id);window.scrollTo(0,0)}function scale(id){let r=s.recipes.find(x=>x.id===id),ls=lines(r),f=Number($('portion').value)/r.serv,b=$('base').value;if(b!==''&&$('amount').value!==''&&Number(ls[b][1])>0)f=Number($('amount').value)/Number(ls[b][1]);$('scaled').innerHTML='<h3>材料</h3>'+ls.map(([n,q,u])=>`<p>${esc(n)}　${q!==''&&Number.isFinite(Number(q))?Math.round(Number(q)*f*100)/100:esc(q)} ${esc(u)}</p>`).join('')+'<small>1人分の栄養（登録値）：'+['kcal','p','f','c'].map(k=>k.toUpperCase()+' '+(r[k]??'—')).join(' / ')+'</small><p>変更後の全量の栄養（概算）：'+['kcal','p','f','c'].map(k=>k.toUpperCase()+' '+(r[k]==null?'—':Math.round(r[k]*r.serv*f*10)/10)).join(' / ')+'</p>'}function loadPhoto(el){let file=el.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas'),f=Math.min(1,1000/im.width,1000/im.height);c.width=im.width*f;c.height=im.height*f;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75);$('preview').innerHTML=`<img src="${photo}">`};im.src=reader.result};reader.readAsDataURL(file)}function register(){syncRows();if(!$('name').value.trim()||Number($('serv').value)<=0)return alert('料理名と人数を入力してください');if(!edit&&$('name').dataset.directImported){if(duplicateImport({name:$('name').value,url:$('url').value}))return alert('この料理名またはURLは登録済みです。');if(!lines({ingredients:$('ing').value}).some(x=>x[0].trim()))return alert('材料を入力してください。')}let r={...(s.recipes.find(x=>x.id===edit)||{}),id:edit||Date.now(),photo,foodCats:[...$('foodchips').querySelectorAll('input:checked')].map(x=>x.value)};['name','cat','steps','url','tags','storage','notes'].forEach(k=>r[k]=$(k).value);r.ingredients=$('ing').value;r.serv=Number($('serv').value);['kcal','p','f','c'].forEach(k=>r[k]=$(k).value===''?null:Number($(k).value));let next={...s,recipes:s.recipes.some(x=>x.id===r.id)?s.recipes.map(x=>x.id===r.id?r:x):[...s.recipes,r]};try{localStorage.setItem(key,JSON.stringify(next))}catch(e){return alert('保存できません。容量を確認してください。')}s=next;edit=null;go('レシピ')}function addStock(){if(!$('sn').value||Number($('sq').value)<1)return;s.stock.push({name:$('sn').value,qty:Number($('sq').value),date:$('sd').value});save();render()}function stockChange(i,d){s.stock[i].qty=Math.max(0,s.stock[i].qty+d);save();render()}function suggest(){let q=$('food').value.trim(),pool=s.recipes.filter(r=>matchFood(r,q));$('suggest').innerHTML=['主菜','副菜','ご飯','スープ'].map(c=>{let p=pool.filter(r=>r.cat===c);return `<p>${c}：${p.length?esc(p[Math.floor(Math.random()*p.length)].name):'候補なし'}</p>`}).join('')}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='ma-recette-backup.json';a.click()}function restore(el){let f=el.files[0];if(!f)return;f.text().then(t=>{let x=JSON.parse(t);if(!Array.isArray(x.recipes)||!Array.isArray(x.stock)||!x.plan||!x.checks)throw Error();if(confirm('現在のデータを置換しますか？')){s=x;save();render()}}).catch(()=>alert('無効なバックアップです'))}function copyText(t){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).catch(()=>fallback(t))}else fallback(t)}function fallback(t){let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{if(!document.execCommand('copy'))throw Error();a.remove()}catch(e){alert('表示された文章を手動でコピーしてください。')}}
 function copyPrompt(){copyText('添付画像またはURLのレシピを読み取り、次のキーを持つJSONオブジェクトだけを返してください。name, cat（主菜/副菜/ご飯/スープ/その他）, serv（人数）, ingredients（各行を食材|数値|単位、改行区切り。不明量は適量など原文を保持）, steps, tags, storage, notes, url, kcal, p, f, c（栄養は1人分の概算、不明はnull）。読み取れない内容は推測せずnotesに記載してください。')}
 function importRecipe(){try{let t=$('importJson').value.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');let r=JSON.parse(t);if(Array.isArray(r)||Array.isArray(r.recipes)){bulk(r);return}if(!r||typeof r.name!=='string'||!r.name.trim()||typeof r.ingredients!=='string')throw Error();if(!confirm('現在の編集欄を取り込み内容で上書きしますか？'))return;for(let k of ['name','steps','tags','storage','notes','url'])$(k).value=typeof r[k]==='string'?r[k]:'';$('ing').value=r.ingredients;$('cat').value=['主菜','副菜','ご飯','スープ','その他'].includes(r.cat)?r.cat:'その他';$('serv').value=Number(r.serv)>0?Number(r.serv):2;for(let k of ['kcal','p','f','c'])$(k).value=typeof r[k]==='number'&&r[k]>=0?r[k]:'';refreshRows();$('foodchips').querySelectorAll('input').forEach(x=>x.checked=false);alert('反映しました。内容を確認して保存してください。')}catch(e){alert('JSONを読み取れません。料理名と材料を含むJSONを貼り付けてください。')}}
 function bulkFile(el){const f=el.files[0];if(!f)return;f.text().then(t=>bulk(JSON.parse(t))).catch(e=>alert('取り込み失敗：'+e.message));el.value=''}
@@ -239,4 +240,248 @@ function applyPhotos(data){let rows=Array.isArray(data)?data:data.photos;if(!Arr
 function showPhotoSources(){let root=$('sourcePhotos');root.replaceChildren();for(let r of s.recipes){let d=document.createElement('div');d.style.cssText='padding:10px 0;border-bottom:1px solid #ddd';let label=document.createElement('strong');label.textContent=r.name;d.append(label);if(/^https?:\/\//i.test(r.url||'')){let a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' 元レシピを開く';d.append(a)}let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{let file=f.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas');c.width=c.height=480;let ctx=c.getContext('2d'),side=Math.min(im.width,im.height);ctx.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,480,480);try{applyPhotos([{name:r.name,url:r.url,photo:c.toDataURL('image/jpeg',.82)}])}catch(e){alert(e.message)}};im.onerror=()=>alert('画像を読み込めません');im.src=reader.result};reader.readAsDataURL(file)};d.append(f);root.append(d)}}
 
 async function updateApp(){try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()} }catch(e){} location.reload()}
-function copyMenu(){copyText('以下の登録レシピと冷凍ストックを活用し、食材の無駄を減らす1週間の献立と買い物リストを提案してください。朝・夕と必要に応じた補食を想定。栄養価は概算と明記してください。\nレシピ：'+JSON.stringify(s.recipes.map(({name,cat,serv,ingredients,kcal,p,f,c})=>({name,cat,serv,ingredients,kcal,p,f,c})))+'\nストック：'+JSON.stringify(s.stock)+'\n使いたい食材：'+$('food').value)}render();</script><script>if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("./sw.js").catch(console.error);</script></html>
+function copyMenu(){copyText('以下の登録レシピと冷凍ストックを活用し、食材の無駄を減らす1週間の献立と買い物リストを提案してください。朝・夕と必要に応じた補食を想定。栄養価は概算と明記してください。\nレシピ：'+JSON.stringify(s.recipes.map(({name,cat,serv,ingredients,kcal,p,f,c})=>({name,cat,serv,ingredients,kcal,p,f,c})))+'\nストック：'+JSON.stringify(s.stock)+'\n使いたい食材：'+$('food').value)}
+// Ver.1.13 — local OCR and structured recipe imports.
+const importConfigKey='ma-recette-import-v1';
+function importConfig(){try{return JSON.parse(localStorage.getItem(importConfigKey))||{}}catch{return {}}}
+function importerSettings(){
+ const v=importConfig();
+ return '<div class="card"><h3>URL取り込みの接続設定</h3><p>初回のみ。無料の中継Workerを設定すると、アプリから対応サイトを読み込めます。</p><label>このアプリの接続元URL<input readonly id="appOrigin" value="'+esc(location.origin)+'"></label><button type="button" onclick="copyText($(\'appOrigin\').value)">URLをコピー</button><label>WorkerのURL<input type="url" id="workerUrl" placeholder="https://…workers.dev" value="'+esc(v.endpoint||'')+'"></label><label>接続キー<input type="password" autocomplete="off" id="workerToken" value="'+esc(v.token||'')+'"></label><div class="line"><button type="button" onclick="generateImportToken()">キーを生成・コピー</button><button type="button" onclick="copyText($(\'workerToken\').value)">キーをコピー</button></div><button class="primary" type="button" onclick="saveImportConfig()">接続設定を保存・テスト</button><p id="connectionStatus" class="muted" role="status"></p></div>';
+}
+function generateImportToken(){const a=new Uint8Array(32);crypto.getRandomValues(a);$('workerToken').value=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');copyText($('workerToken').value)}
+async function saveImportConfig(){
+ const status=$('connectionStatus');
+ try{
+  const u=new URL($('workerUrl').value.trim()),token=$('workerToken').value.trim();
+  if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev')||u.username||u.password||u.search||u.hash||u.pathname!=='/'||token.length<24)throw Error('workers.dev のHTTPS URLと24文字以上の接続キーを入力してください。');
+  const conf={endpoint:u.origin,token};status.textContent='接続を確認中…';
+  await importProxy('ping','',conf);
+  localStorage.setItem(importConfigKey,JSON.stringify(conf));
+  status.textContent='接続成功。URL取り込みが利用できます。';
+ }catch(e){status.textContent='接続失敗：'+e.message+'（以前の設定は保持しています）'}
+}
+async function importProxy(type,url,conf=importConfig()){
+ if(!conf.endpoint||!conf.token)throw Error('設定画面でURL取り込みの接続設定を行ってください。');
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),25000);
+ try {
+  const res=await fetch(conf.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+conf.token},body:JSON.stringify({type,url}),signal:ac.signal,credentials:'omit',cache:'no-store'});
+  if(!res.ok){let message=await res.text();throw Error(message.length<180?message:'接続エラー '+res.status)}
+  return type==='image'?await res.blob():await res.text();
+ }catch(e){if(e.name==='AbortError')throw Error('取得時間を超過しました。');if(e instanceof TypeError)throw Error('中継先への接続に失敗しました。接続元URL・Workerの設定を確認してください。');throw e}
+ finally {clearTimeout(timer)}
+}
+function importPanel(){
+ return '<div class="direct-import"><h3>URLから登録</h3><label class="sr-only" for="recipeImportUrl">レシピURL</label><input type="url" id="recipeImportUrl" placeholder="https://… レシピページのURL"><button type="button" class="primary" id="urlImportBtn" onclick="readRecipeUrl()">レシピを読み込む</button><p class="muted">Nadia・クラシル・バズレシピ・白ごはん.com・みんなのきょうの料理（初回接続設定が必要）</p><h3>スクリーンショットから登録</h3><label>レシピの画像を選択（最大8枚）<input id="ocrFiles" type="file" accept="image/*" multiple></label><button type="button" class="primary" id="ocrBtn" onclick="recognizeRecipeImages()">画像の文字を読み取る</button><p class="muted">読み取りは端末内で実行します。初回は文字認識用データのダウンロードが必要です。</p><details id="ocrReview"><summary>読み取った文字・テキストから登録</summary><textarea id="ocrText" placeholder="読み取った文字を確認・修正。レシピの文章を直接貼り付けてもOK。"></textarea><button type="button" id="parseOcrBtn" onclick="applyOcrText()">編集欄に反映</button></details><p id="directImportStatus" class="import-status" role="status" aria-live="polite"></p></div>';
+}
+const plainRecipeText=(v)=>String(v??'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&nbsp;/g,' ').replace(/\u00a0/g,' ').trim();
+function quantityNumber(raw){
+ const text=raw.normalize('NFKC').replace(/⁄/g,'/').trim();
+ if(/^\d+(?:\.\d+)?$/.test(text))return String(Number(text));
+ const m=text.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
+ if(m&&Number(m[3])>0)return String(Math.round(((Number(m[1])||0)+Number(m[2])/Number(m[3]))*10000)/10000);
+ return '';
+}
+const amountNum='(?:\\d+\\s+\\d+\\s*[/⁄]\\s*\\d+|\\d+\\s*[/⁄]\\s*\\d+|\\d+(?:\\.\\d+)?)';
+const amountUnits='(?:kg|g|mg|ml|cc|L|リットル|個|本|枚|袋|束|株|片|かけ|切れ|切|杯|房|尾|匹|パック|丁|合|缶|カップ|人分|玉|粒|cm|ミリ|つ)';
+function ingredientLine(line){
+ const orig=plainRecipeText(line).replace(/([0-9])(?=[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g,'$1 ').normalize('NFKC').replace(/⁄/g,'/').replace(/^[●・○◎★\s]+/,'').replace(/\s*\|\s*/g,' ').trim();
+ if(!orig)return '';
+ const cleaned=orig.replace(/(?:\s*[…・\.：:]{2,}\s*|\t+)/g,' '),n=amountNum;
+ // Keep ranges, qualifiers and unusual units as written rather than miscalculate.
+ const approx=cleaned.match(new RegExp('^(.+?)\\s*((?:大さじ|小さじ|カップ)?\\s*'+n+'\\s*(?:〜|~|～|–|−|-)\\s*'+n+'\\s*'+amountUnits+'?)$','i'));
+ if(approx)return approx[1].trim()+'||'+approx[2].trim();
+ const composite=cleaned.match(/^(.+?)\s*((?:大さじ|小さじ|カップ)\s*\d[^\n]*[+＋]\s*(?:大さじ|小さじ|カップ)\s*\d[^\n]*)$/);
+ if(composite)return composite[1].trim()+'||'+composite[2].trim();
+ const spoon=cleaned.match(new RegExp('^(.+?)\\s*(大さじ|小さじ|カップ)\\s*('+n+')$'));
+ if(spoon)return spoon[1].trim()+'|'+quantityNumber(spoon[3])+'|'+spoon[2];
+ const known=cleaned.match(new RegExp('^(.+?)\\s*('+n+')\\s*('+amountUnits+')$','i'));
+ if(known)return known[1].trim()+'|'+quantityNumber(known[2])+'|'+known[3];
+ const unspecified=cleaned.match(/^(.+?)\s*(適量|少々|少量|ひとつまみ|ふたつまみ|お好み(?:で)?|各適量)$/);
+ if(unspecified)return unspecified[1].trim()+'||'+unspecified[2];
+ // Separate a clearly delimited amount; leave q blank when ambiguous.
+ const delimited=cleaned.match(/^(.+?)\s+(\d.*|大さじ.*|小さじ.*|各.*)$/);
+ if(delimited)return delimited[1].trim()+'||'+delimited[2].trim();
+ return cleaned+'||';
+}
+function stepTexts(v){
+ if(typeof v==='string')return plainRecipeText(v).split(/\n+/).filter(Boolean);
+ if(Array.isArray(v))return v.flatMap(stepTexts);
+ if(v&&typeof v==='object')return v.itemListElement?stepTexts(v.itemListElement):stepTexts(v.text||v.name||'');
+ return [];
+}
+function findRecipeNode(v){
+ if(!v||typeof v!=='object')return null;
+ if(Array.isArray(v)){for(const a of v){const r=findRecipeNode(a);if(r)return r}return null}
+ if([v['@type']].flat().some(t=>typeof t==='string'&&/(?:^|[/#])Recipe$/i.test(t)))return v;
+ for(const k of ['@graph','mainEntity','mainEntityOfPage','itemListElement']){let r=findRecipeNode(v[k]);if(r)return r}
+ return null;
+}
+function imageCandidate(v){
+ if(Array.isArray(v)){for(const a of v){const x=imageCandidate(a);if(x)return x}return ''}
+ return typeof v==='string'?v:v&&typeof v==='object'?imageCandidate(v.url||v.contentUrl):'';
+}
+function parseServings(v){
+ const str=Array.isArray(v)?v.join(' '):String(v??'');
+ const norm=str.normalize('NFKC');
+ const a=norm.match(/(?:^|[^0-9])([1-9]\d*)\s*(?:人分|人用|servings?\b|portions?\b)/i);
+ if(a&&!/\d\s*[~〜～–-]\s*\d/.test(norm))return Number(a[1]);
+ if(/^\s*[1-9]\d*\s*$/.test(norm))return Number(norm);
+ return null;
+}
+function mainCategory(v,name){
+ const text=[v].flat().join(' ')+' '+name;
+ if(/副菜|サラダ|小鉢/.test(text))return '副菜';
+ if(/スープ|汁物|味噌汁/.test(text))return 'スープ';
+ if(/ご飯|炊き込み|丼|パスタ|うどん|麺/.test(text))return 'ご飯';
+ if(/主菜|メイン|肉団子|ハンバーグ|炒め/.test(text))return '主菜';
+ return 'その他';
+}
+function explicitNutrition(n){
+ const out={kcal:null,p:null,f:null,c:null};
+ if(!n||typeof n!=='object'||!/(?:1\s*(?:人分|serving\b|portion\b))/i.test(String(n.servingSize||'')))return out;
+ for(const [k,field,unit] of [['kcal','calories','kcal'],['p','proteinContent','g'],['f','fatContent','g'],['c','carbohydrateContent','g']]){
+  const m=String(n[field]||'').normalize('NFKC').match(new RegExp('^\\s*(\\d+(?:\\.\\d+)?)\\s*'+unit+'\\s*$','i'));
+  if(m)out[k]=Number(m[1]);
+ }
+ return out;
+}
+function recipeFromStructured(r,url,ogImage=''){
+ const name=plainRecipeText(r.name);
+ let ingredients=Array.isArray(r.recipeIngredient)?r.recipeIngredient:r.recipeIngredient?String(r.recipeIngredient).split('\n'):[];
+ ingredients=ingredients.map(x=>ingredientLine(typeof x==='string'?x:[x.name,x.value,x.unitText].filter(Boolean).join(' '))).filter(Boolean);
+ if(!name||!ingredients.length)throw Error('料理名と材料のレシピ情報を見つけられませんでした。画像またはテキスト取り込みを利用してください。');
+ let serv=parseServings(r.recipeYield);
+ const steps=stepTexts(r.recipeInstructions).join('\n');
+ const warnings=[];if(!serv)warnings.push('人数が取得できなかったため、入力してください。');if(!steps)warnings.push('作り方が取得できなかったため、入力してください。');
+ const rcp={name,ingredients:ingredients.join('\n'),steps,serv,cat:mainCategory(r.recipeCategory,name),url,notes:warnings.join('\n'),tags:'',storage:'',...explicitNutrition(r.nutrition)};
+ let img=imageCandidate(r.image)||ogImage;
+ try{if(!img)throw Error();img=new URL(img,url).href;if(!img.startsWith('https:'))img=''}catch{img=''}
+ return {rcp,img,warnings};
+}
+function parseRecipeHtml(html,url){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const og=doc.querySelector('meta[property="og:image"]')?.content||'';
+ for(const el of doc.querySelectorAll('script[type="application/ld+json"]')){
+  try{const r=findRecipeNode(JSON.parse(el.textContent));if(r&&r.name&&r.recipeIngredient)return recipeFromStructured(r,url,og)}catch{}
+ }
+ // Some pages use schema.org microdata instead of JSON-LD.
+ const scope=doc.querySelector('[itemtype$="/Recipe"]');
+ if(scope){
+  const item=(key)=>scope.querySelector('[itemprop="'+key+'"]');
+  const val=(el)=>el?.getAttribute('content')||el?.getAttribute('src')||el?.textContent||'';
+  const r={name:val(item('name')),recipeIngredient:[...scope.querySelectorAll('[itemprop="recipeIngredient"],[itemprop="ingredients"]')].map(val),recipeInstructions:[...scope.querySelectorAll('[itemprop="recipeInstructions"]')].map(val),recipeYield:val(item('recipeYield')),image:val(item('image')),recipeCategory:val(item('recipeCategory'))};
+  if(r.name&&r.recipeIngredient.length)return recipeFromStructured(r,url,og);
+ }
+ throw Error('このページから構造化レシピ情報を取得できませんでした。スクリーンショットか文章の貼り付けを利用してください。');
+}
+function cleanRecipeUrl(raw){const u=new URL(raw.trim());if(u.protocol!=='https:'||u.username||u.password||u.port)throw Error('HTTPSのレシピURLを入力してください。');u.search='';u.hash='';return u.href}
+function duplicateImport(r){
+ return s.recipes.some(x=>(r.url&&photoUrl(x.url)===photoUrl(r.url))||(r.name&&photoNorm(x.name)===photoNorm(r.name)));
+}
+function importStatus(message){if($('directImportStatus'))$('directImportStatus').textContent=message}
+function lockImportPanel(active){for(const id of ['urlImportBtn','ocrBtn','parseOcrBtn'])if($(id))$(id).disabled=active}
+function applyDirectImport(r,thumb,initialSnapshot){
+ if(duplicateImport(r))throw Error('同じ料理名またはURLのレシピが登録済みです。重複登録しません。');
+ if((draftBaseline!==initialSnapshot||draftSnapshot()!==initialSnapshot)&&!confirm('入力中の編集内容を取り込み結果で上書きしますか？'))return false;
+ for(const k of ['name','steps','tags','storage','notes','url'])$(k).value=typeof r[k]==='string'?r[k]:'';
+ $('ing').value=r.ingredients||'';$('serv').value=r.serv||'';$('cat').value=r.cat||'その他';
+ for(const k of ['kcal','p','f','c'])$(k).value=r[k]??'';
+ refreshRows();
+ const groups=foodGroups(r);$('foodchips').querySelectorAll('input').forEach(x=>x.checked=groups.includes(x.value));
+ photo=thumb||'';$('preview').innerHTML=photo?'<img src="'+esc(photo)+'" alt="登録予定の料理写真">':'';
+ $('name').dataset.directImported='1';const result=$('importResult');result.hidden=false;result.textContent='取り込み内容を確認して保存してください。'+(r.notes?' '+r.notes:'')+(!thumb?' 料理写真は未設定です。':'');result.scrollIntoView({block:'start',behavior:'auto'});
+ return true;
+}
+async function thumbFromBlob(blob){
+ if(!blob||!blob.type.startsWith('image/'))throw Error('画像形式が不正です');
+ const src=URL.createObjectURL(blob);
+ try{
+  const img=await new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('画像を読み込めませんでした'));im.src=src});
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=400;
+  const ctx=canvas.getContext('2d'),side=Math.min(img.width,img.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,400,400);ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,400,400);
+  return canvas.toDataURL('image/jpeg',.82);
+ }finally{URL.revokeObjectURL(src)}
+}
+async function readRecipeUrl(){
+ const anchor=$('name'),snap=draftSnapshot();lockImportPanel(true);
+ try{
+  const url=cleanRecipeUrl($('recipeImportUrl').value);if(duplicateImport({url}))throw Error('このURLは登録済みです。');
+  importStatus('元ページから情報を読み込んでいます…');
+  const html=await importProxy('page',url);
+  if($('name')!==anchor)return;
+  const {rcp,img,warnings}=parseRecipeHtml(html,url);
+  if(duplicateImport(rcp))throw Error('このレシピは登録済みです。');
+  let thumb='';if(img){importStatus('料理写真を読み込んでいます…');try{thumb=await thumbFromBlob(await importProxy('image',img))}catch{warnings.push('料理写真は取得できませんでした。写真を選択して登録できます。')}}
+  else warnings.push('元ページに料理写真の情報がありませんでした。');
+  if($('name')!==anchor)return;
+  if(applyDirectImport(rcp,thumb,snap))importStatus('編集欄に反映しました。内容を確認して「保存する」を押してください。'+warnings.join(' '));else importStatus('取り込みをキャンセルしました。');
+ }catch(e){if($('name')===anchor)importStatus('読み込み失敗：'+e.message)}
+ finally{if($('name')===anchor)lockImportPanel(false)}
+}
+let ocrLoader;
+function loadOcr(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(!ocrLoader)ocrLoader=new Promise((resolve,reject)=>{
+  const js=document.createElement('script');js.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';js.async=true;
+  const timer=setTimeout(()=>{js.remove();ocrLoader=null;reject(Error('文字認識ライブラリの取得に失敗しました'))},40000);
+  js.onload=()=>{clearTimeout(timer);resolve(window.Tesseract)};js.onerror=()=>{clearTimeout(timer);js.remove();ocrLoader=null;reject(Error('文字認識ライブラリの取得に失敗しました'))};document.head.append(js);
+ });
+ return ocrLoader;
+}
+async function prepareOcrImage(file){
+ const src=URL.createObjectURL(file);
+ try{
+  const im=await new Promise((ok,fail)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>fail(Error('画像を開けませんでした。JPEGまたはPNGを選択してください。'));i.src=src});
+  const ratio=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*ratio));c.height=Math.max(1,Math.round(im.naturalHeight*ratio));
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+  return c;
+ }finally{URL.revokeObjectURL(src)}
+}
+async function recognizeRecipeImages(){
+ const files=[...$('ocrFiles').files],anchor=$('name');
+ if(!files.length||files.length>8){importStatus('画像を1〜8枚選択してください。');return}
+ lockImportPanel(true);let worker=null,parts=[],current=0;
+ try{
+  importStatus('文字認識を準備しています（初回は時間がかかります）…');
+  const T=await loadOcr();if($('name')!==anchor)return;
+  worker=await T.createWorker('jpn+eng',1,{logger:m=>{if($('name')===anchor)importStatus((current?current+'/'+files.length+'枚目：':'文字認識準備：')+(m.status==='recognizing text'?'読み取り中': '処理中')+' '+Math.round((m.progress||0)*100)+'%')}});
+  for(const file of files){if($('name')!==anchor)return;current++;const c=await prepareOcrImage(file);try{const result=await worker.recognize(c);parts.push(result.data.text)}finally{c.width=c.height=1}}
+  if($('name')!==anchor)return;
+  $('ocrText').value=parts.join('\n\n');$('ocrReview').open=true;
+  importStatus('文字認識が完了しました。誤字・材料・分量を確認し、「編集欄に反映」を押してください。');
+ }catch(e){if($('name')===anchor)importStatus('文字認識失敗：'+e.message+'。文章貼り付けも利用できます。')}
+ finally{if(worker)try{await worker.terminate()}catch{}if($('name')===anchor)lockImportPanel(false)}
+}
+function parseOcrText(text){
+ const all=text.normalize('NFKC').split(/\r?\n/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);
+ const materialHeading=/^(?:材料(?:\s*[（(].*[）)])?|材料・調味料|用意するもの)(?:\s*[:：]\s*)?(?:\s*\d+\s*人分)?$/;
+ const stepHeading=/^(?:作り方|手順|調理手順|レシピの作り方)(?:\s*[:：])?$/;
+ const endHeading=/^(?:ポイント|コツ・ポイント|備考|栄養(?:成分|価)?|コメント|保存方法|レシピのポイント|おすすめレシピ|関連レシピ)(?:\s*[:：])?$/;
+ const ingredientStart=all.findIndex(x=>materialHeading.test(x));
+ const stepStart=all.findIndex(x=>stepHeading.test(x));
+ const before=ingredientStart>=0?all.slice(0,ingredientStart):[];
+ const names=before.filter(x=>!/^\d{1,2}:\d{2}$/.test(x)&&!/(?:Nadia|クラシル|kurashiru|レシピサイト|ログイン|広告|フォロー|レシピ検索|お気に入り|ホーム|^\d+\s*(分|人分)$)/i.test(x)&&x.length>2);
+ const name=names[names.length-1]||'';
+ const serv=parseServings(all.join(' '));
+ let il=[],st=[];
+ if(ingredientStart>=0){
+  let list=all.slice(ingredientStart+1,stepStart>ingredientStart?stepStart:undefined);
+  let a=[];for(const x of list){if(endHeading.test(x))break;if(/^\d+\s*人分$/.test(x)||materialHeading.test(x))continue;a.push(x)}
+  let prefix='';
+  for(let i=0;i<a.length;i++){
+   let x=a[i];if(/^[A-H]$/.test(x)){prefix=x+' ';continue}
+   if(i+1<a.length&&new RegExp('^(?:(?:大さじ|小さじ)\\s*'+amountNum+'|'+amountNum+'\\s*'+amountUnits+'|適量|少々|少量)$','i').test(a[i+1]))x+=' '+a[++i];
+   il.push(ingredientLine(prefix+x));
+  }
+ }
+ if(stepStart>=0)for(const x of all.slice(stepStart+1)){if(endHeading.test(x))break;if(stepHeading.test(x)||/^\d+$/.test(x))continue;st.push(x.replace(/^(?:STEP\s*)?\d+\s*[.、:：)]\s*/i,''))}
+ const warnings=['OCRによる読み取り結果です。原文と照合してください。'];
+ if(!name)warnings.push('料理名を入力してください。');if(!serv)warnings.push('人数を入力してください。');if(!il.length)warnings.push('材料の見出しが検出できませんでした。上の認識テキストを確認してください。');if(!st.length)warnings.push('作り方の見出しが検出できませんでした。');
+ return {name,serv,ingredients:il.filter(Boolean).join('\n'),steps:st.join('\n'),cat:mainCategory('',name),notes:warnings.join('\n'),url:'',kcal:null,p:null,f:null,c:null,tags:'',storage:''};
+}
+function applyOcrText(){
+ const raw=$('ocrText').value.trim();if(!raw){importStatus('読み取り結果またはレシピの文章を入力してください。');return}
+ try{const r=parseOcrText(raw);if(applyDirectImport(r,photo,draftBaseline))importStatus('編集欄へ反映しました。材料・分量・手順を原文で確認してください。')}catch(e){importStatus(e.message)}
+}
+
+render();</script><script>if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("./sw.js").catch(console.error);</script></html>
